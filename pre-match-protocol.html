@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Match Day -1 | Recovery & Freshness</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --card: #161a22;
+    --border: #1e2430;
+    --flush: #3b82f6;
+    --mobility: #f59e0b;
+    --activation: #22c55e;
+    --recovery: #8b5cf6;
+    --avoid: #ef4444;
+    --goal: #06b6d4;
+    --text: #e8ecf4;
+    --muted: #6b7280;
+    --accent: #3b82f6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 40px 0 32px;
+    position: relative;
+  }
+
+  .header-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 12vw, 80px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .header h1 span {
+    color: var(--accent);
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 1px;
+    margin-top: 12px;
+  }
+
+  .total-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.25);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: 16px;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    margin: 28px 0 32px;
+    background: var(--border);
+    border-radius: 4px;
+    height: 4px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--flush), var(--goal));
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Section cards */
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .section:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .section.completed {
+    opacity: 0.6;
+    border-color: rgba(34,197,94,0.3);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 20px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .section-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .icon-flush { background: rgba(59,130,246,0.15); }
+  .icon-mobility { background: rgba(245,158,11,0.15); }
+  .icon-activation { background: rgba(34,197,94,0.15); }
+  .icon-recovery { background: rgba(139,92,246,0.15); }
+
+  .section-meta { flex: 1; }
+
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .section-title.flush { color: var(--flush); }
+  .section-title.mobility { color: var(--mobility); }
+  .section-title.activation { color: var(--activation); }
+  .section-title.recovery { color: var(--recovery); }
+
+  .section-duration {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .section-toggle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 12px;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  .section.open .section-toggle {
+    transform: rotate(180deg);
+    background: rgba(59,130,246,0.15);
+    color: var(--accent);
+  }
+
+  .section-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .section.open .section-body {
+    display: block;
+    animation: slideDown 0.3s ease;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Timer */
+  .timer-wrap {
+    padding: 16px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .timer-display {
+    font-family: 'Space Mono', monospace;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text);
+    min-width: 90px;
+  }
+
+  .timer-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-start {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-start:hover { background: #2563eb; }
+
+  .btn-pause {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  .btn-pause:hover { background: #2a3040; }
+
+  .btn-reset {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-reset:hover { color: var(--text); border-color: var(--muted); }
+
+  /* Exercise list */
+  .exercise-list {
+    list-style: none;
+    padding-top: 8px;
+  }
+
+  .exercise-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .exercise-item:last-child { border-bottom: none; }
+
+  .exercise-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    font-size: 11px;
+  }
+
+  .exercise-item.done .exercise-check {
+    background: rgba(34,197,94,0.2);
+    border-color: var(--activation);
+    color: var(--activation);
+  }
+
+  .exercise-item.done .exercise-text {
+    text-decoration: line-through;
+    opacity: 0.4;
+  }
+
+  .exercise-text {
+    font-size: 14px;
+    color: var(--text);
+    flex: 1;
+    font-weight: 400;
+  }
+
+  .exercise-detail {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    white-space: nowrap;
+  }
+
+  /* Tips */
+  .tip-box {
+    margin-top: 14px;
+    background: rgba(59,130,246,0.06);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #93c5fd;
+    font-weight: 400;
+  }
+
+  /* Avoid section */
+  .avoid-card {
+    background: rgba(239,68,68,0.05);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .avoid-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .avoid-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--avoid);
+    letter-spacing: 1px;
+  }
+
+  .avoid-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .avoid-tag {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: #fca5a5;
+    font-weight: 500;
+  }
+
+  /* Goal card */
+  .goal-card {
+    background: rgba(6,182,212,0.05);
+    border: 1px solid rgba(6,182,212,0.2);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .goal-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .goal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--goal);
+    letter-spacing: 1px;
+  }
+
+  .goal-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .goal-tag {
+    background: rgba(6,182,212,0.1);
+    border: 1px solid rgba(6,182,212,0.25);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: #67e8f9;
+    font-weight: 500;
+  }
+
+  /* Mark done button */
+  .mark-done-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1.5px dashed var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.5px;
+  }
+
+  .mark-done-btn:hover {
+    border-color: var(--activation);
+    color: var(--activation);
+    background: rgba(34,197,94,0.05);
+  }
+
+  .section.completed .mark-done-btn {
+    border-color: rgba(34,197,94,0.3);
+    color: var(--activation);
+    background: rgba(34,197,94,0.05);
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding-top: 24px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  .footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <span class="header-tag">⚙️ Pre-Match Protocol</span>
+    <h1>MATCH<br>DAY <span>-1</span></h1>
+    <p class="header-sub">Recovery + Freshness Session</p>
+    <div class="total-time">⏱ 25–35 MIN TOTAL</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="progress-label">
+    <span id="progressText">0 / 4 sections done</span>
+    <span id="progressPct">0%</span>
+  </div>
+
+  <!-- SECTION 1: FLUSH -->
+  <div class="section" id="section-0">
+    <div class="section-header" onclick="toggleSection(0)">
+      <div class="section-icon icon-flush">🚴</div>
+      <div class="section-meta">
+        <div class="section-num">Phase 01</div>
+        <div class="section-title flush">Flush Phase</div>
+        <div class="section-duration">5 mins · Bike</div>
+      </div>
+      <div class="section-toggle">▼</div>
+    </div>
+    <div class="section-body">
+      <div class="timer-wrap">
+        <div class="timer-display" id="timer-0">05:00</div>
+        <div class="timer-controls">
+          <button class="btn btn-start" onclick="startTimer(0, 300)">Start</button>
+          <button class="btn btn-pause" onclick="pauseTimer(0)">Pause</button>
+          <button class="btn btn-reset" onclick="resetTimer(0, 300)">Reset</button>
+        </div>
+      </div>
+      <ul class="exercise-list">
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Very light intensity</span>
+          <span class="exercise-detail">RPE 3/10</span>
+        </li>
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Smooth cadence, no grinding</span>
+          <span class="exercise-detail">—</span>
+        </li>
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Last 2 mins: increase cadence (not resistance)</span>
+          <span class="exercise-detail">Wake legs up</span>
+        </li>
+      </ul>
+      <div class="tip-box">Goal: feel looser as you go. This is circulation, not conditioning.</div>
+      <button class="mark-done-btn" onclick="markDone(0)">✓ Mark Phase Done</button>
+    </div>
+  </div>
+
+  <!-- SECTION 2: MOBILITY -->
+  <div class="section" id="section-1">
+    <div class="section-header" onclick="toggleSection(1)">
+      <div class="section-icon icon-mobility">🟡</div>
+      <div class="section-meta">
+        <div class="section-num">Phase 02</div>
+        <div class="section-title mobility">Mobility + Reset</div>
+        <div class="section-duration">5–8 mins · Stretching</div>
+      </div>
+      <div class="section-toggle">▼</div>
+    </div>
+    <div class="section-body">
+      <div class="timer-wrap">
+        <div class="timer-display" id="timer-1">10:00</div>
+        <div class="timer-controls">
+          <button class="btn btn-start" onclick="startTimer(1, 600)">Start</button>
+          <button class="btn btn-pause" onclick="pauseTimer(1)">Pause</button>
+          <button class="btn btn-reset" onclick="resetTimer(1, 600)">Reset</button>
+        </div>
+      </div>
+      <ul class="exercise-list">
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Calf stretch — straight knee</span>
+          <span class="exercise-detail">30s each</span>
+        </li>
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Calf stretch — bent knee</span>
+          <span class="exercise-detail">30s each</span>
+        </li>
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Ankle rocks (knee over toe)</span>
+          <span class="exercise-detail">10 each side</span>
+        </li>
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Hip flexor stretch</span>
+          <span class="exercise-detail">30s each</span>
+        </li>
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Adductor rocks</span>
+          <span class="exercise-detail">10 each</span>
+        </li>
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Thoracic rotations</span>
+          <span class="exercise-detail">5 each side</span>
+        </li>
+      </ul>
+      <div class="tip-box">Keep everything controlled and flowing. Don't force deep stretches.</div>
+      <button class="mark-done-btn" onclick="markDone(1)">✓ Mark Phase Done</button>
+    </div>
+  </div>
+
+  <!-- SECTION 3: ACTIVATION -->
+  <div class="section" id="section-2">
+    <div class="section-header" onclick="toggleSection(2)">
+      <div class="section-icon icon-activation">⚡</div>
+      <div class="section-meta">
+        <div class="section-num">Phase 03</div>
+        <div class="section-title activation">Light Activation</div>
+        <div class="section-duration">10–12 mins · Movement</div>
+      </div>
+      <div class="section-toggle">▼</div>
+    </div>
+    <div class="section-body">
+      <div class="timer-wrap">
+        <div class="timer-display" id="timer-2">05:00</div>
+        <div class="timer-controls">
+          <button class="btn btn-start" onclick="startTimer(2, 300)">Start</button>
+          <button class="btn btn-pause" onclick="pauseTimer(2)">Pause</button>
+          <button class="btn btn-reset" onclick="resetTimer(2, 300)">Reset</button>
+        </div>
+      </div>
+      <ul class="exercise-list">
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Glute bridge</span>
+          <span class="exercise-detail">2 × 10</span>
+        </li>
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Bodyweight squat</span>
+          <span class="exercise-detail">2 × 8</span>
+        </li>
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Banded dead bugs</span>
+          <span class="exercise-detail">2 × 8 each</span>
+        </li>
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Pogos (light ankle bounce)</span>
+          <span class="exercise-detail">20 secs</span>
+        </li>
+      </ul>
+      <div class="tip-box">Switch the body on. Do not create fatigue.</div>
+      <button class="mark-done-btn" onclick="markDone(2)">✓ Mark Phase Done</button>
+    </div>
+  </div>
+
+  <!-- SECTION 4: RECOVERY FINISH -->
+  <div class="section" id="section-3">
+    <div class="section-header" onclick="toggleSection(3)">
+      <div class="section-icon icon-recovery">🧊</div>
+      <div class="section-meta">
+        <div class="section-num">Phase 04</div>
+        <div class="section-title recovery">Finish / Recovery</div>
+        <div class="section-duration">5 mins · Wind Down</div>
+      </div>
+      <div class="section-toggle">▼</div>
+    </div>
+    <div class="section-body">
+      <ul class="exercise-list">
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Light stretch</span>
+          <span class="exercise-detail">2–3 mins</span>
+        </li>
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Foam rolling — calves, quads, hamstrings</span>
+          <span class="exercise-detail">2 mins</span>
+        </li>
+        <li class="exercise-item" onclick="toggleExercise(this)">
+          <div class="exercise-check">✓</div>
+          <span class="exercise-text">Hydrate well + electrolytes tonight</span>
+          <span class="exercise-detail">Essential</span>
+        </li>
+      </ul>
+      <button class="mark-done-btn" onclick="markDone(3)">✓ Mark Phase Done</button>
+    </div>
+  </div>
+
+  <!-- AVOID -->
+  <div class="avoid-card">
+    <div class="avoid-header">
+      <span style="font-size:18px">🚫</span>
+      <div class="avoid-title">Avoid Today</div>
+    </div>
+    <div class="avoid-list">
+      <span class="avoid-tag">Heavy legs</span>
+      <span class="avoid-tag">Conditioning</span>
+      <span class="avoid-tag">Sprint work</span>
+      <span class="avoid-tag">Training to failure</span>
+      <span class="avoid-tag">Flat legs</span>
+    </div>
+  </div>
+
+  <!-- GOAL -->
+  <div class="goal-card">
+    <div class="goal-header">
+      <span style="font-size:18px">🔑</span>
+      <div class="goal-title">You Should Finish Feeling</div>
+    </div>
+    <div class="goal-tags">
+      <span class="goal-tag">Lighter</span>
+      <span class="goal-tag">Looser</span>
+      <span class="goal-tag">Sharper</span>
+      <span class="goal-tag">Fresher</span>
+    </div>
+  </div>
+
+  <div class="footer"><span>Match Day -1</span> Protocol</div>
+
+</div>
+
+<script>
+  const timers = {};
+
+  function fmt(s) {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  }
+
+  function startTimer(id, duration) {
+    if (timers[id]?.interval) return;
+    if (!timers[id]) timers[id] = { remaining: duration };
+    timers[id].interval = setInterval(() => {
+      timers[id].remaining--;
+      document.getElementById(`timer-${id}`).textContent = fmt(timers[id].remaining);
+      if (timers[id].remaining <= 0) {
+        clearInterval(timers[id].interval);
+        timers[id].interval = null;
+        document.getElementById(`timer-${id}`).textContent = '00:00';
+        // flash done
+        const el = document.getElementById(`timer-${id}`);
+        el.style.color = '#22c55e';
+        setTimeout(() => el.style.color = '', 2000);
+      }
+    }, 1000);
+  }
+
+  function pauseTimer(id) {
+    if (timers[id]?.interval) {
+      clearInterval(timers[id].interval);
+      timers[id].interval = null;
+    }
+  }
+
+  function resetTimer(id, duration) {
+    pauseTimer(id);
+    timers[id] = { remaining: duration };
+    document.getElementById(`timer-${id}`).textContent = fmt(duration);
+    document.getElementById(`timer-${id}`).style.color = '';
+  }
+
+  function toggleSection(id) {
+    const el = document.getElementById(`section-${id}`);
+    el.classList.toggle('open');
+  }
+
+  function toggleExercise(el) {
+    el.classList.toggle('done');
+  }
+
+  const sectionDone = [false, false, false, false];
+
+  function markDone(id) {
+    sectionDone[id] = !sectionDone[id];
+    const el = document.getElementById(`section-${id}`);
+    el.classList.toggle('completed', sectionDone[id]);
+    const btn = el.querySelector('.mark-done-btn');
+    btn.textContent = sectionDone[id] ? '✓ Completed!' : '✓ Mark Phase Done';
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const done = sectionDone.filter(Boolean).length;
+    const pct = Math.round((done / 4) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressText').textContent = `${done} / 4 sections done`;
+    document.getElementById('progressPct').textContent = pct + '%';
+  }
+
+  // Open first section by default
+  toggleSection(0);
+</script>
+</body>
+</html>
